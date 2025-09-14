@@ -15,12 +15,13 @@ def render_sidebar():
         # LLM提供商选择
         llm_provider = st.selectbox(
             "LLM提供商",
-            options=["dashscope", "deepseek", "google"],
+            options=["dashscope", "deepseek", "google", "openai"],
             index=0,
             format_func=lambda x: {
                 "dashscope": "阿里百炼",
                 "deepseek": "DeepSeek V3",
-                "google": "Google AI"
+                "google": "Google AI",
+                "openai": "OpenAI"
             }[x],
             help="选择AI模型提供商"
         )
@@ -47,6 +48,19 @@ def render_sidebar():
                     "deepseek-chat": "DeepSeek Chat - 通用对话模型，适合股票分析"
                 }[x],
                 help="选择用于分析的DeepSeek模型"
+            )
+        elif llm_provider == "openai":
+            llm_model = st.selectbox(
+                "选择OpenAI模型",
+                options=["gpt-4o-mini", "gpt-4o", "gpt-4-turbo", "gpt-3.5-turbo"],
+                index=0,
+                format_func=lambda x: {
+                    "gpt-4o-mini": "GPT-4o Mini - 快速且经济",
+                    "gpt-4o": "GPT-4o - 标准版本",
+                    "gpt-4-turbo": "GPT-4 Turbo - 高性能",
+                    "gpt-3.5-turbo": "GPT-3.5 Turbo - 经济实惠"
+                }[x],
+                help="选择用于分析的OpenAI模型"
             )
         else:  # google
             llm_model = st.selectbox(
@@ -83,6 +97,15 @@ def render_sidebar():
                 step=500,
                 help="AI模型的最大输出token数量"
             )
+        
+        st.markdown("---")
+
+        # 显示当前配置状态
+        st.markdown("**🔍 当前配置状态**")
+        current_provider = st.session_state.get('llm_provider', llm_provider)
+        current_model = st.session_state.get('llm_model', llm_model)
+        st.info(f"**LLM提供商**: {current_provider}")
+        st.info(f"**LLM模型**: {current_model}")
         
         st.markdown("---")
 
@@ -211,6 +234,13 @@ def render_sidebar():
         - [💬 讨论社区](https://github.com/TauricResearch/TradingAgents/discussions)
         - [🔧 API密钥配置](../docs/security/api_keys_security.md)
         """)
+    
+    # 保存配置到session_state，确保配置同步
+    st.session_state['llm_provider'] = llm_provider
+    st.session_state['llm_model'] = llm_model
+    st.session_state['enable_memory'] = enable_memory
+    st.session_state['enable_debug'] = enable_debug
+    st.session_state['max_tokens'] = max_tokens
     
     return {
         'llm_provider': llm_provider,
